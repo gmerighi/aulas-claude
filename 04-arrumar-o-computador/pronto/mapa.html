@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa da Pousada Três Redes</title>
+<style>
+:root{--areia:#fbf5e9;--mar:#0f6e8c;--mar2:#5fb8c4;--coral:#c9533a;--tinta:#22343c;--suave:#5f7279}
+*{box-sizing:border-box}
+body{margin:0;background:var(--areia);color:var(--tinta);font:16px/1.45 -apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(#bfe6ec,#e7f5f2);padding:34px 20px 0;text-align:center}
+h1{margin:0;font:700 2.1rem Georgia,serif;color:var(--mar)}
+header p{margin:6px 0 20px;color:var(--suave)}
+#busca{width:min(620px,100%);font-size:1.2rem;padding:14px 22px;border:2px solid var(--mar2);border-radius:40px;background:#fff;color:var(--tinta);outline:none}
+#busca:focus{border-color:var(--mar);box-shadow:0 0 0 4px #5fb8c455}
+.onda{display:block;width:100%;height:34px;margin-top:22px}
+main{max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+#pastas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 14px}
+#pastas button{border:1px solid var(--mar2);background:#fff;color:var(--mar);border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit}
+#pastas button[aria-pressed=true]{background:var(--mar);color:#fff;border-color:var(--mar)}
+#conta{text-align:center;color:var(--suave);margin:0 0 16px}
+#lista{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+article{background:#fff;border:1px solid #eadfc8;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 3px 10px #6b522014}
+.capa{height:170px;background:#eef7f7;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.capa img{width:100%;height:100%;object-fit:cover}
+.capa pre{margin:0;width:100%;height:100%;padding:14px;font:13px/1.5 Georgia,serif;white-space:pre-wrap;overflow:hidden}
+.capa span{font:700 1.3rem Georgia,serif;color:var(--mar2)}
+.corpo{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;overflow-wrap:anywhere}
+h2{margin:0;font-size:1rem}
+.onde,.antes{margin:0;font-size:.82rem;color:var(--suave)}
+a.abrir{margin-top:auto;align-self:flex-start;background:var(--coral);color:#fff;text-decoration:none;padding:7px 20px;border-radius:20px;font-weight:600}
+#nada{text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>Pousada Três Redes</h1>
+<p>Digite uma palavra para achar um arquivo</p>
+<input id="busca" type="search" placeholder="Ex.: piscina, colchão, gato, reserva" autofocus aria-label="Buscar arquivo">
+<svg class="onda" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#fbf5e9" d="M0 20Q150 0 300 20T600 20T900 20T1200 20V34H0Z"/></svg>
+</header>
+<main>
+<div id="pastas"></div>
+<p id="conta" aria-live="polite"></p>
+<div id="lista"></div>
+<p id="nada" hidden>Nada encontrado. Tente outra palavra.</p>
+</main>
+<script>
+const D="Área de Trabalho/", P=D+"Documentos da Pousada/", C=D+"Contas e Notas/", F=D+"Fotos/", R=D+"Reservas/", X=D+"Conferir/";
+const Q=F+"Quartos e redes/", K=F+"Café e comida/", M=F+"Praia e mar/", J=F+"Jardim e piscina/", B=F+"Bichos/", S="Documentos/site-da-pousada/";
+const luz="Conta de energia elétrica\nReferência 09/2026\nVencimento 15/10/2026\nTotal a pagar R$ 1.186,40";
+const net="Boleto: internet\nRede Litoral Internet\nVencimento 10/12/2026\nValor R$ 189,90";
+/* [onde está agora, onde estava antes, primeiras linhas] */
+const A=[
+[P+"2026-08-04 Contrato de manutenção da piscina Água Clara Piscinas.pdf","Downloads/documento (1).pdf","Contrato de manutenção da piscina\nContratada: Água Clara Piscinas\nAssinado em 04/08/2026\nVisita toda segunda-feira. R$ 420,00 por mês"],
+[P+"2026-05-10 Apólice de seguro Porto Fictício Seguros.pdf","Downloads/arquivo.pdf","Apólice de seguro\nPorto Fictício Seguros\nVigência 10/05/2026 a 10/05/2027\nIncêndio, vendaval e roubo"],
+[P+"2026-11-12 Orçamento de pintura Cores do Porto Pinturas.pdf","Downloads/8f3a2c1e.pdf","Orçamento 77: pintura da fachada\nFachada e muro, com material\nTotal R$ 7.800,00\nValidade: 30 dias"],
+[P+"2026-06-15 Cardápio do café da manhã Pousada Três Redes.pdf","Documentos/relatorio.pdf","Café da manhã: cardápio\nSegunda a sexta: frutas, pães, ovos e bolo do dia\nSábado e domingo: tapioca feita na hora"],
+[P+"2026-04-02 Alvará de funcionamento Pousada Três Redes.pdf","Downloads/download.pdf","Alvará de funcionamento\nEmitido em 02/04/2026\nVálido até 31/03/2027\nAtividade: hospedagem"],
+[P+"2026-08 Treinamento de arrumação dos quartos.pptx","Downloads/Apresentação1 (1).pptx","Treinamento da equipe\nArrumação dos quartos, 08/2026\nAbrir janela, trocar roupa de cama, conferir o banheiro, repor toalhas"],
+[P+"2026-11 Avaliações de hóspedes.csv","Downloads/export.csv","Lia, nota 5: Cafe maravilhoso\nRui, nota 4: Chuveiro demorou a esquentar\nBia, nota 5: Voltaremos"],
+[P+"2026-03 Regras da casa.docx",D+"Documento sem título.docx","Regras da casa\nEntrada a partir das 14h e saída até as 11h.\nSilêncio depois das 22h.\nAnimais de pequeno porte são bem-vindos."],
+[P+"2026-09 Lista de fornecedores.docx","Documentos/Doc1.docx","Lista de fornecedores\nÁgua Clara Piscinas: manutenção.\nEnxovais Maré: toalhas e lençóis.\nDedetiza Costa: dedetização."],
+[P+"Enxoval por quarto.xlsx","Documentos/Pasta1 (1).xlsx","Enxoval por quarto (toalhas / lençóis)\nRede Azul: 8 / 4\nRede Verde: 6 / 3\nRede Amarela: 10 / 5"],
+[C+"2026-07-21 Nota fiscal Casa do Colchão.pdf","Downloads/scan0001.pdf","Nota fiscal 1.847\nCasa do Colchão\n4 colchões de casal\nTotal R$ 5.960,00"],
+[C+"2026-09-03 Nota fiscal Enxovais Maré.pdf","Downloads/scan0002.pdf","Nota fiscal 532\nEnxovais Maré\n30 toalhas de banho e 12 jogos de lençol\nTotal R$ 2.310,00"],
+[C+"2026-10-30 Nota fiscal Serralheria Dois Irmãos.pdf","Documentos/NF.pdf","Nota fiscal 90\nSerralheria Dois Irmãos\nPortão da garagem\nTotal R$ 3.150,00"],
+[C+"2026-11-18 Recibo de dedetização Dedetiza Costa.pdf",D+"boleto_novo.pdf","Recibo de pagamento\nDedetização de 8 quartos\nDedetiza Costa\nValor R$ 640,00"],
+[C+"2026-12-10 Boleto de internet Rede Litoral Internet.pdf","Downloads/boleto.pdf",net],
+[C+"2026-10-15 Conta de energia Pousada Três Redes.pdf","Downloads/documento.pdf",luz],
+[C+"2026-10 Gastos de outubro.xlsx","Downloads/Pasta1.xlsx","Gastos de outubro de 2026\nEnergia 1.186,40\nLavanderia 940,00\nCafé da manhã 2.215,50\nPiscina 420,00\nPortão 3.150,00"],
+[C+"2026-12-06 Cupom de compra Mercado da Praia.jpg","Imagens/IMG_4907.jpg","Mercado da Praia\nFrutas, pães, queijo\nTotal R$ 179,20"],
+[R+"2026-12-13 Reservas de dezembro.xlsx","Downloads/reservas_final (2).xlsx","Reservas de dezembro (a que vale)\nRede Azul: Família Prado, 20 a 26/12\nRede Verde: Casal Antunes, 22 a 27/12\nRede Amarela: Família Teles, 26/12 a 02/01"],
+[R+"Versões antigas/2026-12-05 Reservas de dezembro.xlsx",D+"reservas_FINAL_agora_vai.xlsx","Versão antiga de 05/12\nFamília Prado\nCasal Antunes"],
+[R+"Versões antigas/2026-11-28 Reservas de dezembro.xlsx",D+"reservas_final.xlsx","Versão antiga de 28/11\nFamília Prado"],
+[R+"2026-12-11 Confirmação de reserva Família Teles.png",D+"Captura de Tela 2026-12-11 às 14.02.33.png","Confirmo a reserva da Família Teles\nRede Amarela, 26/12/2026 a 02/01/2027\nSinal pago: R$ 1.500,00"],
+[D+"Divulgação/2026-12-31 Festa de Ano Novo.pptx",D+"novo.pptx","Festa de Ano Novo, 31/12/2026\nCeia às 21h, música às 22h\nFogos na praia à meia-noite"],
+[D+"Divulgação/Apresentação para agências de turismo 2027.pptx","Downloads/Apresentação1.pptx","Apresentação para agências, 2027\nQuartos: Rede Azul, Verde e Amarela\nBaixa R$ 390. Alta R$ 620\nComissão: 12%"],
+[Q+"2026-07-22 Quarto cama listrada.jpg","Imagens/IMG_4021.jpg"],
+[Q+"2026-07-22 Quarto claro com cortinas e tapete.jpg","Imagens/IMG_4022.jpg"],
+[Q+"2026-07-22 Quarto cama com coberta marrom.jpg","Imagens/IMG_4023.jpg"],
+[Q+"2026-07-23 Quarto com duas camas.jpeg","Downloads/WhatsApp Image 2026-07-23 at 09.14.02.jpeg"],
+[Q+"2026-07-23 Rede listrada perto da janela.jpg","Imagens/IMG_4040.jpg"],
+[K+"2026-08-15 Café da manhã com cesta de vime.jpg","Imagens/IMG_4102.jpg"],
+[K+"2026-08-15 Suco e pão ao lado da cesta.jpg","Imagens/IMG_4103.jpg"],
+[K+"2026-11-14 Bolo de chocolate com sorvete.jpeg","Downloads/WhatsApp Image 2026-11-14 at 08.02.31.jpeg"],
+[M+"2026-09-07 Céu laranja entre coqueiros.jpg","Imagens/IMG_4318.jpg"],
+[M+"2026-09-07 Praia com coqueiros e céu rosa.jpeg","Downloads/WhatsApp Image 2026-09-07 at 18.22.10.jpeg"],
+[M+"2026-09-08 Praia com veleiro ao fundo.jpg","Imagens/DSC00087.jpg"],
+[M+"2026-09-08 Sol baixo sobre o mar.jpg","Imagens/DSC00091.jpg"],
+[M+"2026-11-15 Barco de pesca azul e branco.jpg","Imagens/IMG_4702.jpg"],
+[J+"2026-10-03 Flor lírio branco.jpg","Imagens/IMG_4410.jpg"],
+[J+"2026-10-03 Flor rosa com pintas.jpg","Imagens/IMG_4411.jpg"],
+[J+"2026-10-03 Lago com flores e folhas na água.jpg","Imagens/IMG_4415.jpg"],
+[J+"2026-10-19 Piscina com luz azul.jpg","Imagens/IMG_4500.jpg"],
+[B+"2026-10-04 Cachorro olhando o jardim.jpeg","Downloads/WhatsApp Image 2026-10-04 at 11.08.45.jpeg"],
+[B+"2026-11-02 Gato olhando pela janela.jpg","Imagens/IMG_4601.jpg"],
+[B+"2026-11-02 Gato refletido no vidro escuro.jpg","Imagens/IMG_4602.jpg"],
+[B+"2026-11-02 Gato de perto junto ao vidro.jpg","Imagens/IMG_4603.jpg"],
+[B+"2026-11-05 Cachorro deitado mostrando as patas.jpg",D+"foto.jpg"],
+[F+"Manutenção/2026-12-08 Torneira com água saindo.jpeg",D+"WhatsApp Image 2026-12-08 at 07.51.19.jpeg"],
+[X+"IMG_0000.jpg","Imagens/IMG_0000.jpg","Foto toda preta"],
+[X+"sem_titulo.pdf","Downloads/sem_titulo.pdf","Página em branco"],
+[X+"Cópias/2026-07-22 Quarto claro com cortinas e tapete (repetido).jpg","Downloads/IMG_4022 (1).jpg"],
+[X+"Cópias/2026-08-15 Café da manhã com cesta de vime (repetido).jpg","Downloads/IMG_4102 (1).jpg"],
+[X+"Cópias/2026-09-07 Céu laranja entre coqueiros (repetido).jpg",D+"IMG_4318 - Copia.jpg"],
+[X+"Cópias/2026-11-14 Bolo de chocolate com sorvete (repetido).jpeg","Imagens/WhatsApp Image 2026-11-14 at 08.02.31 (1).jpeg"],
+[X+"Cópias/2026-10-15 Conta de energia Pousada Três Redes (repetido).pdf","Downloads/documento (2).pdf",luz],
+[X+"Cópias/2026-12-10 Boleto de internet Rede Litoral Internet (repetido).pdf",D+"boleto (1).pdf",net],
+[X+"Instaladores/instalador-impressora.dmg","Downloads/instalador-impressora.dmg"],
+[X+"Instaladores/leitor-de-pdf-instalador.dmg","Downloads/leitor-de-pdf-instalador.dmg"],
+[X+"Instaladores/Setup.exe","Downloads/Setup.exe"],
+[D+"senhas.txt",D+"senhas.txt","Conteúdo não mostrado"],
+["Documentos/certificado-digital.pfx","Documentos/certificado-digital.pfx","Conteúdo não mostrado"],
+[S+"index.html",S+"index.html","Parte do site"],
+[S+"estilo.css",S+"estilo.css","Parte do site"],
+[S+"img/IMG_0001.jpg",S+"img/IMG_0001.jpg","Parte do site"]
+];
+
+const limpa=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const nome=p=>p.slice(p.lastIndexOf("/")+1);
+const pasta=p=>p.slice(0,p.lastIndexOf("/")).split("/").join(" › ");
+const link=p=>p.split("/").map(encodeURIComponent).join("/");
+const grupo=p=>p.startsWith(F)?"Fotos":p.startsWith(P)?"Documentos da Pousada":p.startsWith(C)?"Contas e Notas":p.startsWith(R)?"Reservas":p.startsWith(D+"Divulgação/")?"Divulgação":p.startsWith(X)?"Conferir":"Não movidos";
+function el(tag,texto,classe){const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
+
+const itens=A.map(([agora,antes,linhas=""])=>{
+  const card=el("article"),capa=el("div","","capa"),corpo=el("div","","corpo");
+  if(/\.(jpe?g|png)$/i.test(agora)){const i=el("img");i.src=link(agora);i.alt=nome(agora);i.loading="lazy";capa.append(i)}
+  else if(linhas)capa.append(el("pre",linhas));
+  else capa.append(el("span",agora.split(".").pop().toUpperCase()));
+  const abrir=el("a","Abrir","abrir");abrir.href=link(agora);abrir.target="_blank";
+  corpo.append(el("h2",nome(agora)),el("p","Está em: "+pasta(agora),"onde"),
+    el("p",antes===agora?"Não mudou de nome nem de lugar":"Antes: "+nome(antes)+" (em "+pasta(antes)+")","antes"),abrir);
+  card.append(capa,corpo);
+  /* a busca não olha o nome das pastas, para não trazer tudo de "Jardim e piscina" */
+  return {card,grupo:grupo(agora),titulo:limpa(nome(agora)),tudo:limpa(nome(agora)+" "+nome(antes)+" "+linhas)};
+});
+
+let filtro="Tudo";
+const busca=document.getElementById("busca"),lista=document.getElementById("lista");
+function mostrar(){
+  const palavras=limpa(busca.value).split(/\s+/).filter(Boolean);
+  const tem=(t)=>palavras.every(w=>t.includes(w));
+  const achados=itens.filter(i=>(filtro==="Tudo"||i.grupo===filtro)&&tem(i.tudo))
+    .sort((a,b)=>tem(b.titulo)-tem(a.titulo));
+  lista.replaceChildren(...achados.map(i=>i.card));
+  document.getElementById("conta").textContent=achados.length+(achados.length===1?" arquivo":" arquivos");
+  document.getElementById("nada").hidden=achados.length>0;
+}
+for(const g of ["Tudo","Reservas","Contas e Notas","Documentos da Pousada","Divulgação","Fotos","Conferir","Não movidos"]){
+  const b=el("button",g);b.type="button";b.setAttribute("aria-pressed",g===filtro);
+  b.onclick=()=>{filtro=g;for(const o of b.parentNode.children)o.setAttribute("aria-pressed",o===b);mostrar()};
+  document.getElementById("pastas").append(b);
+}
+busca.addEventListener("input",mostrar);
+mostrar();
+</script>
+</body>
+</html>

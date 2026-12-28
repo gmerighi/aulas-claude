@@ -1,0 +1,3 @@
+# Arquivo de exemplo da aula 4: é um texto comum com extensão .pfx, sem certificado nem chave dentro
+04-arrumar-o-computador/comecar/Documentos/certificado-digital.pfx:pkcs12-file:0
+04-arrumar-o-computador/pronto/Documentos/certificado-digital.pfx:pkcs12-file:0
