@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "estoque": {
+      "command": "python3",
+      "args": [
+        "mcp/estoque.py"
+      ]
+    }
+  }
+}
