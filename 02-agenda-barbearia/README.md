@@ -2,6 +2,8 @@
 
 De uma foto de caderno até uma agenda publicada na internet, com cara de barbearia.
 
+▶️ **Assista:** https://youtu.be/adJuF13-9wA
+
 👀 **Veja funcionando:** https://navalha-e-cia.pages.dev
 
 ## Fazer junto com a aula

@@ -5,7 +5,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 | Aula | O que você faz | Vídeo | Material |
 |---|---|---|---|
 | 1 | Cardápio digital com pedido no WhatsApp | [Assistir](https://youtu.be/HXgPGskxX9s) | [Abrir](01-cardapio-digital) |
-| 2 | Agenda de barbearia, do caderno à internet | Em breve | [Abrir](02-agenda-barbearia) |
+| 2 | Agenda de barbearia, do caderno à internet | [Assistir](https://youtu.be/adJuF13-9wA) | [Abrir](02-agenda-barbearia) |
 
 ## Como baixar
 
