@@ -8,6 +8,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 | 2 | Agenda de barbearia, do caderno à internet | [Assistir](https://youtu.be/adJuF13-9wA) | [Abrir](02-agenda-barbearia) |
 | 3 | Entenda a IA: seis pedidos, um por profissão (parte 1) | [Assistir](https://youtu.be/9gg1VdBuFPA) | [Abrir](03-entenda-ia) |
 | 3 | Claude Code do zero: ensinar, combinar e conferir (parte 2) | [29/12, às 16h](https://youtu.be/ylfLEFeUnW0) | [Abrir](03-entenda-ia) |
+| 4 | Arrume o computador inteiro | [Assistir](https://youtu.be/itn4WF-wc04) | [Abrir](04-arrumar-o-computador) |
 
 ## Como baixar
 
@@ -35,7 +36,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 3. **Digite `claude`** e aperte Enter.
 4. **Cole os pedidos** do arquivo `PEDIDOS.md` da aula, um por vez.
 
-Só quer ver como ficou? Abra a pasta `pronto`. Nas aulas 1 e 2, dê dois cliques no `index.html`. Na aula 3, abra `respostas`.
+Só quer ver como ficou? Abra a pasta `pronto`. Nas aulas 1 e 2, dê dois cliques no `index.html`. Na aula 3, abra `respostas`. Na aula 4, abra o `mapa.html`.
 
 ## Em toda aula
 

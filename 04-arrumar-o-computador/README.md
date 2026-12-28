@@ -1,5 +1,7 @@
 # Aula 4: arrume o computador inteiro
 
+▶️ **Assista:** https://youtu.be/itn4WF-wc04
+
 O computador bagunçado da Marina, dona da Pousada Três Redes, para você treinar antes de mexer no seu. São 63 arquivos: fotos sem nome, PDF, planilhas, apresentações e textos.
 
 ## Fazer junto com a aula
