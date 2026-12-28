@@ -1,0 +1,53 @@
+# Aulas de Claude em 15 minutos
+
+O material das aulas do canal: os pedidos prontos para copiar, os arquivos para começar e o projeto terminado. Não precisa saber programar.
+
+| Aula | O que você faz | Vídeo | Material |
+|---|---|---|---|
+| 1 | Cardápio digital com pedido no WhatsApp | [Assistir](https://youtu.be/HXgPGskxX9s) | [Abrir](01-cardapio-digital) |
+| 2 | Agenda de barbearia, do caderno à internet | Em breve | [Abrir](02-agenda-barbearia) |
+
+## Como baixar
+
+1. Clique no botão verde **Code**, no alto desta página.
+2. Clique em **Download ZIP**.
+3. Abra o arquivo baixado para descompactar.
+
+## Como usar
+
+1. **Instale o Claude Code**, se ainda não tem:
+
+   Mac, no Terminal:
+
+   ```text
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+   Windows, no PowerShell:
+
+   ```text
+   irm https://claude.ai/install.ps1 | iex
+   ```
+
+2. **Abra o terminal na pasta `comecar`** da aula. Escreva `cd`, dê um espaço, arraste a pasta para dentro do terminal e aperte Enter.
+3. **Digite `claude`** e aperte Enter.
+4. **Cole os pedidos** do arquivo `PEDIDOS.md` da aula, um por vez.
+
+Só quer ver como ficou? Abra a pasta `pronto` e dê dois cliques no `index.html`.
+
+## Em toda aula
+
+| Arquivo | Para que serve |
+|---|---|
+| `README.md` | Por onde começar |
+| `PEDIDOS.md` | Os pedidos para copiar, com a dica de como trocar para o seu negócio |
+| `comecar` | Os arquivos para fazer junto com a aula |
+| `pronto` | O projeto terminado, para comparar |
+
+## Pode usar no meu negócio?
+
+Pode. O código tem licença MIT: use, mude e venda. As fotos e a letra têm a licença delas, em [LICENCAS.md](LICENCAS.md).
+
+## Quem faz
+
+Guilherme Merighi, fundador da GLAM Analytics & Solutions. [Site](https://glamos.com.br) · [LinkedIn](https://www.linkedin.com/in/gmerighi/)

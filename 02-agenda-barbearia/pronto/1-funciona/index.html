@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navalha & Cia — Agenda de hoje</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F4F7FB; color: #0F172A; font-family: Inter, system-ui, sans-serif; padding: 16px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 700; }
+  .apoio { color: #5F7188; font-size: 14px; }
+  header { margin-bottom: 16px; }
+  .agenda {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 32px;
+    grid-auto-rows: minmax(76px, auto);
+    gap: 8px;
+  }
+  .barbeiro { font-size: 16px; font-weight: 600; grid-row: 1; align-self: end; }
+  .hora { grid-column: 1; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 16px; }
+  .col0 { grid-column: 2; }
+  .col1 { grid-column: 3; }
+
+  button, input { font-family: inherit; color: #0F172A; }
+  button { cursor: pointer; min-height: 44px; min-width: 44px; }
+  .cartao, .livre { border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; text-align: left; overflow-wrap: anywhere; }
+  .cartao { background: #FFFFFF; display: flex; flex-direction: column; justify-content: flex-start; }
+  .livre { background: transparent; color: #5F7188; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .nome { font-size: 16px; font-weight: 600; }
+  .nao-lido { border: 1px dashed #5F7188; }
+  .totais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .valor { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .escolhido, .escolhido .apoio { background: #2563EB; color: #FFFFFF; }
+
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E2E8F0; padding: 16px; max-height: 100vh; overflow-y: auto; }
+  .barra > div { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .barra[hidden], .aviso:empty { display: none; }
+  .titulo { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input { font-size: 16px; min-height: 44px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 12px; background: #FFFFFF; width: 100%; }
+  .linha { display: flex; flex-wrap: wrap; gap: 8px; }
+  .botao { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 16px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .botao.principal, .botao[aria-pressed="true"] { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+  .botao:disabled, .botao.principal:disabled { background: #FFFFFF; border-color: #E2E8F0; color: #5F7188; cursor: default; }
+  .aviso { max-width: 720px; margin: 0 auto 16px; border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+  .certo { background: #E3F5EE; color: #0B7A55; }
+  .alerta { background: #FFFFFF; border: 1px solid #5F7188; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Agenda de hoje</h1>
+    <p class="apoio">Navalha & Cia · 9h às 18h · toque num horário para marcar ou desmarcar</p>
+  </header>
+  <div class="totais" id="totais"></div>
+  <div class="linha" style="margin-bottom: 16px">
+    <button type="button" class="botao" id="guardar-copia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Guardar cópia</button>
+    <button type="button" class="botao" id="abrir-copia">Abrir cópia</button>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden>
+  </div>
+  <p class="aviso" id="aviso" role="status"></p>
+  <div class="agenda" id="agenda"></div>
+</main>
+<div class="barra" id="barra" hidden><div id="painel"></div></div>
+
+<script>
+  const BARBEIROS = ["Caio", "Bento"];
+  const SERVICOS = ["corte", "barba", "corte e barba"];
+  const ROTULOS = { "corte": "Corte", "barba": "Barba", "corte e barba": "Corte e barba" };
+  const TOTAL = 18; // de 9:00 até 18:00, de meia em meia hora
+  const CHAVE = "navalha-agenda";
+
+  // Agenda do caderno: [barbeiro, horário, nome, serviço]. Nome vazio = não deu para ler.
+  const DIA_DO_CADERNO = "2026-12-27";
+  const CADERNO = [
+    [0, "9:00", "João", "corte"],
+    [0, "10:30", "Pedro", "barba"],
+    [0, "13:00", "Marcos", "corte e barba"],
+    [0, "15:00", "André", "corte"],
+    [0, "16:30", "Rafael", "corte e barba"],
+    [1, "9:30", "Lucas", "corte e barba"],
+    [1, "11:00", "Felipe", "corte"],
+    [1, "14:00", "Thiago", "barba"],
+    [1, "15:30", "", "corte"],
+    [1, "17:00", "Diego", "corte"]
+  ];
+
+  const agenda = document.getElementById("agenda");
+  const barra = document.getElementById("barra");
+  const painel = document.getElementById("painel");
+  const aviso = document.getElementById("aviso");
+  let estado = carregar();
+
+  function hoje() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function horario(i) {
+    return (9 + Math.floor(i / 2)) + ":" + (i % 2 ? "30" : "00");
+  }
+
+  function posicao(hora) {
+    const [h, m] = hora.split(":").map(Number);
+    return (h - 9) * 2 + m / 30;
+  }
+
+  function duracao(servico) {
+    return servico === "corte e barba" ? 2 : 1;
+  }
+
+  // Pega a agenda guardada neste aparelho. Num dia novo, começa vazia.
+  function carregar() {
+    const dia = hoje();
+    try {
+      const salvo = JSON.parse(localStorage.getItem(CHAVE));
+      if (salvo && salvo.dia === dia) return salvo;
+    } catch (e) {}
+    const itens = dia === DIA_DO_CADERNO
+      ? CADERNO.map(([b, hora, nome, servico]) => ({ b, i: posicao(hora), nome, servico }))
+      : [];
+    return { dia, itens };
+  }
+
+  function guardar(mensagem) {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(estado));
+      avisar(mensagem, "certo");
+    } catch (e) {
+      avisar("Atenção: não foi possível guardar. Se fechar a página, essa mudança se perde.", "alerta");
+    }
+  }
+
+  function avisar(texto, classe) {
+    aviso.textContent = texto;
+    aviso.className = "aviso " + classe;
+    if (texto) aviso.scrollIntoView({ block: "nearest" });
+  }
+
+  function ocupado(b, i) {
+    return estado.itens.some(x => x.b === b && i >= x.i && i < x.i + duracao(x.servico));
+  }
+
+  function cabe(b, i, servico) {
+    for (let j = i; j < i + duracao(servico); j++) {
+      if (j >= TOTAL || ocupado(b, j)) return false;
+    }
+    return true;
+  }
+
+  // Devolve "" se couber. Se não, o motivo e o próximo horário em que cabe.
+  function porQueNaoCabe(b, i, servico) {
+    if (cabe(b, i, servico)) return "";
+
+    let motivo = "a barbearia fecha às 18h";
+    for (let j = i; j < Math.min(i + duracao(servico), TOTAL); j++) {
+      const item = estado.itens.find(x => x.b === b && j >= x.i && j < x.i + duracao(x.servico));
+      if (item) {
+        motivo = (item.nome || "um cliente (nome não lido)") + " está às " + horario(item.i) + " com " + BARBEIROS[b];
+        break;
+      }
+    }
+
+    let proximo = i + 1;
+    while (proximo < TOTAL && !cabe(b, proximo, servico)) proximo++;
+    const sugestao = proximo < TOTAL
+      ? "Próximo horário em que cabe: " + horario(proximo) + "."
+      : "Não há horário mais tarde em que caiba hoje com " + BARBEIROS[b] + ".";
+
+    return "Não coube: " + motivo + ". " + sugestao;
+  }
+
+  function criar(tag, classe, texto, pai) {
+    const el = document.createElement(tag);
+    el.className = classe;
+    if (texto) el.textContent = texto;
+    if (pai) pai.appendChild(el);
+    return el;
+  }
+
+  const ICONE_MAIS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+
+  const PRECOS = { "corte": 45, "barba": 35, "corte e barba": 70 };
+
+  // Soma tudo o que está marcado com cada barbeiro.
+  function mostrarTotais() {
+    const totais = document.getElementById("totais");
+    totais.textContent = "";
+    BARBEIROS.forEach((barbeiro, b) => {
+      const soma = estado.itens.filter(x => x.b === b).reduce((s, x) => s + PRECOS[x.servico], 0);
+      const cartao = criar("div", "cartao", "", totais);
+      criar("span", "apoio", "Total do dia · " + barbeiro, cartao);
+      criar("span", "valor", "R$ " + soma, cartao);
+    });
+  }
+
+  function desenhar() {
+    mostrarTotais();
+    agenda.textContent = "";
+    BARBEIROS.forEach((nome, b) => criar("div", "barbeiro col" + b, nome, agenda));
+
+    for (let i = 0; i < TOTAL; i++) {
+      criar("div", "hora", horario(i), agenda).style.gridRow = i + 2;
+    }
+
+    BARBEIROS.forEach((barbeiro, b) => {
+      for (let i = 0; i < TOTAL; i++) {
+        const item = estado.itens.find(x => x.b === b && x.i === i);
+        if (!item && ocupado(b, i)) continue;
+
+        const el = criar("button", (item ? "cartao" : "livre") + " col" + b, "", agenda);
+        el.type = "button";
+        el.style.gridRow = (i + 2) + " / span " + (item ? duracao(item.servico) : 1);
+
+        if (item) {
+          if (!item.nome) el.classList.add("nao-lido");
+          criar("span", "nome", item.nome || "Nome não lido", el);
+          criar("span", "apoio", ROTULOS[item.servico], el);
+          el.onclick = () => abrir(el, () => painelDesmarcar(item));
+        } else {
+          el.innerHTML = ICONE_MAIS + "Livre";
+          el.setAttribute("aria-label", "Marcar " + barbeiro + " às " + horario(i));
+          el.onclick = () => abrir(el, () => painelMarcar(b, i));
+        }
+      }
+    });
+  }
+
+  function fechar() {
+    barra.hidden = true;
+    document.body.style.paddingBottom = "";
+    agenda.querySelectorAll(".escolhido").forEach(x => x.classList.remove("escolhido"));
+  }
+
+  // Se a página ficou aberta de um dia para o outro, atualiza antes de mexer.
+  function virouODia() {
+    if (estado.dia === hoje()) return false;
+    estado = carregar();
+    fechar();
+    desenhar();
+    avisar("Começou um novo dia. A agenda foi atualizada.", "alerta");
+    return true;
+  }
+
+  function abrir(el, montar) {
+    if (virouODia()) return;
+    fechar();
+    avisar("", "");
+    el.classList.add("escolhido");
+    painel.textContent = "";
+    barra.hidden = false;
+    montar();
+    document.body.style.paddingBottom = (barra.offsetHeight + 16) + "px";
+    el.scrollIntoView({ block: "nearest" });
+  }
+
+  function botao(classe, texto, pai, acao) {
+    const el = criar("button", "botao " + classe, texto, pai);
+    el.type = "button";
+    el.onclick = acao;
+    return el;
+  }
+
+  function painelMarcar(b, i) {
+    criar("p", "titulo", "Marcar com " + BARBEIROS[b] + " às " + horario(i), painel);
+
+    const form = criar("form", "", "", painel);
+    form.style.display = "contents";
+
+    const campo = criar("input", "", "", form);
+    campo.placeholder = "Nome do cliente";
+    campo.setAttribute("aria-label", "Nome do cliente");
+    campo.autocomplete = "off";
+
+    let servico = "";
+    const opcoes = criar("div", "linha", "", form);
+    const escolhas = SERVICOS.map(s => {
+      const el = botao("", ROTULOS[s], opcoes, () => {
+        servico = s;
+        escolhas.forEach(x => x.setAttribute("aria-pressed", x === el));
+        conferir();
+      });
+      el.setAttribute("aria-pressed", "false");
+      return el;
+    });
+    const recusa = criar("p", "aviso alerta", "", form);
+    recusa.setAttribute("role", "alert");
+    recusa.style.margin = "0";
+
+    const acoes = criar("div", "linha", "", form);
+    const marcar = criar("button", "botao principal", "Marcar", acoes);
+    marcar.type = "submit";
+    botao("", "Cancelar", acoes, fechar);
+
+    function conferir() {
+      const motivo = servico ? porQueNaoCabe(b, i, servico) : "";
+      recusa.textContent = motivo;
+      marcar.disabled = !campo.value.trim() || !servico || motivo !== "";
+      document.body.style.paddingBottom = (barra.offsetHeight + 16) + "px";
+    }
+    campo.oninput = conferir;
+    conferir();
+
+    form.onsubmit = evento => {
+      evento.preventDefault();
+      const nome = campo.value.trim();
+      if (!nome || !servico || virouODia() || porQueNaoCabe(b, i, servico)) return;
+      estado.itens.push({ b, i, nome, servico });
+      fechar();
+      desenhar();
+      guardar("Marcado: " + nome + ", " + horario(i) + " com " + BARBEIROS[b] + ".");
+    };
+
+    campo.focus();
+  }
+
+  function painelDesmarcar(item) {
+    const nome = item.nome || "Nome não lido";
+    criar("p", "titulo", "Desmarcar " + nome + "?", painel);
+    criar("p", "apoio", ROTULOS[item.servico] + " com " + BARBEIROS[item.b] + " às " + horario(item.i), painel);
+
+    const acoes = criar("div", "linha", "", painel);
+    botao("principal", "Sim, desmarcar", acoes, () => {
+      if (virouODia()) return;
+      estado.itens = estado.itens.filter(x => x !== item);
+      fechar();
+      desenhar();
+      guardar("Desmarcado: " + nome + ", " + horario(item.i) + " com " + BARBEIROS[item.b] + ".");
+    });
+    botao("", "Não, manter", acoes, fechar);
+  }
+
+  // Cria um arquivo com as marcações de agora, na pasta de downloads.
+  function guardarCopia() {
+    if (virouODia()) return;
+    const agora = new Date();
+    const hora = [agora.getHours(), agora.getMinutes(), agora.getSeconds()]
+      .map(n => String(n).padStart(2, "0")).join("");
+    const nome = "agenda-" + estado.dia + "-" + hora + ".json";
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" }));
+    link.download = nome;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+    fechar();
+    avisar("Cópia criada: " + nome + ". Confira na pasta de downloads.", "certo");
+  }
+
+  // Só aceita um arquivo com marcações válidas e sem dois clientes no mesmo horário.
+  function copiaValida(copia) {
+    if (!copia || typeof copia.dia !== "string" || !Array.isArray(copia.itens)) return false;
+    const usados = new Set();
+    return copia.itens.every(x => {
+      if (!x || !BARBEIROS[x.b] || typeof x.b !== "number" || !SERVICOS.includes(x.servico)) return false;
+      if (typeof x.nome !== "string" || !Number.isInteger(x.i) || x.i < 0 || x.i + duracao(x.servico) > TOTAL) return false;
+      for (let j = x.i; j < x.i + duracao(x.servico); j++) {
+        if (usados.has(x.b + "-" + j)) return false;
+        usados.add(x.b + "-" + j);
+      }
+      return true;
+    });
+  }
+
+  async function abrirCopia(arquivo) {
+    virouODia();
+    fechar();
+    let copia = null;
+    try {
+      copia = JSON.parse(await arquivo.text());
+    } catch (e) {}
+
+    if (!copiaValida(copia)) {
+      avisar("Esse arquivo não é uma cópia da agenda. Nada mudou.", "alerta");
+      return;
+    }
+    if (copia.dia !== hoje()) {
+      avisar("Essa cópia é de outro dia (" + copia.dia.split("-").reverse().join("/") + "). Nada mudou.", "alerta");
+      return;
+    }
+
+    avisar("", "");
+    painel.textContent = "";
+    barra.hidden = false;
+    criar("p", "titulo", "Abrir essa cópia?", painel);
+    criar("p", "apoio", "As marcações de agora serão trocadas pelas da cópia.", painel);
+    const acoes = criar("div", "linha", "", painel);
+    botao("principal", "Sim, abrir", acoes, () => {
+      if (virouODia()) return;
+      estado = copia;
+      fechar();
+      desenhar();
+      guardar("Cópia aberta.");
+    });
+    botao("", "Não, manter", acoes, fechar);
+    document.body.style.paddingBottom = (barra.offsetHeight + 16) + "px";
+  }
+
+  const arquivo = document.getElementById("arquivo");
+  document.getElementById("guardar-copia").onclick = guardarCopia;
+  document.getElementById("abrir-copia").onclick = () => arquivo.click();
+  arquivo.onchange = () => {
+    if (arquivo.files[0]) abrirCopia(arquivo.files[0]);
+    arquivo.value = ""; // permite escolher o mesmo arquivo de novo
+  };
+
+  desenhar();
+</script>
+</body>
+</html>
