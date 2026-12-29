@@ -7,7 +7,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 | 1 | Cardápio digital com pedido no WhatsApp | [Assistir](https://youtu.be/HXgPGskxX9s) | [Abrir](01-cardapio-digital) |
 | 2 | Agenda de barbearia, do caderno à internet | [Assistir](https://youtu.be/adJuF13-9wA) | [Abrir](02-agenda-barbearia) |
 | 3 | Entenda a IA: seis pedidos, um por profissão (parte 1) | [Assistir](https://youtu.be/9gg1VdBuFPA) | [Abrir](03-entenda-ia) |
-| 3 | Claude Code do zero: ensinar, combinar e conferir (parte 2) | [29/12, às 16h](https://youtu.be/ylfLEFeUnW0) | [Abrir](03-entenda-ia) |
+| 3 | Claude Code do zero: ensinar, combinar e conferir (parte 2) | [Assistir](https://youtu.be/ylfLEFeUnW0) | [Abrir](03-entenda-ia) |
 | 4 | Arrume o computador inteiro | [Assistir](https://youtu.be/itn4WF-wc04) | [Abrir](04-arrumar-o-computador) |
 
 ## Como baixar

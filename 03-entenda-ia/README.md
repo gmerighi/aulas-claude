@@ -4,7 +4,7 @@ Uma confeitaria inventada, a Ponto de Calda, com os papéis de verdade de um neg
 
 ▶️ **Parte 1, o que é IA e como usar no trabalho:** https://youtu.be/9gg1VdBuFPA
 
-▶️ **Parte 2, Claude Code do zero:** https://youtu.be/ylfLEFeUnW0 (no ar em 29/12/2026, às 16h)
+▶️ **Parte 2, Claude Code do zero:** https://youtu.be/ylfLEFeUnW0
 
 ## Fazer junto com a aula
 
