@@ -9,6 +9,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 | 3 | Entenda a IA: seis pedidos, um por profissão (parte 1) | [Assistir](https://youtu.be/9gg1VdBuFPA) | [Abrir](03-entenda-ia) |
 | 3 | Claude Code do zero: ensinar, combinar e conferir (parte 2) | [Assistir](https://youtu.be/ylfLEFeUnW0) | [Abrir](03-entenda-ia) |
 | 4 | Arrume o computador inteiro | [Assistir](https://youtu.be/itn4WF-wc04) | [Abrir](04-arrumar-o-computador) |
+| 5 | Vale a pena vender marmita? Do plano à página no ar, em qualquer chat | [Assistir](https://youtu.be/JSlACfa-E5g) | [Abrir](05-vender-marmita) |
 
 ## Como baixar
 
@@ -17,6 +18,8 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 3. Abra o arquivo baixado para descompactar.
 
 ## Como usar
+
+A aula 5 dispensa instalação: abra o `PEDIDOS.md` dela e cole no chat que você já usa. As outras usam o Claude Code:
 
 1. **Instale o Claude Code**, se ainda não tem:
 
@@ -36,7 +39,7 @@ O material das aulas do canal: os pedidos prontos para copiar, os arquivos para 
 3. **Digite `claude`** e aperte Enter.
 4. **Cole os pedidos** do arquivo `PEDIDOS.md` da aula, um por vez.
 
-Só quer ver como ficou? Abra a pasta `pronto`. Nas aulas 1 e 2, dê dois cliques no `index.html`. Na aula 3, abra `respostas`. Na aula 4, abra o `mapa.html`.
+Só quer ver como ficou? Abra a pasta `pronto`. Nas aulas 1 e 2, dê dois cliques no `index.html`. Na aula 3, abra `respostas`. Na aula 4, abra o `mapa.html`. Na aula 5, abra a página da Neide.
 
 ## Em toda aula
 
